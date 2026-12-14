@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (NEVER commit real API keys)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+desktop/.env
+desktop/.env.*
+
+# Build & Native Artifacts
+dist/
+dist-electron/
+dist-web/
+desktop/native/bin/
+*.tsbuildinfo
+
+# Screenshots, Temp & Logs
+*.log
+*.png
+*.jpg
+*.jpeg
+.DS_Store
+Thumbs.db
