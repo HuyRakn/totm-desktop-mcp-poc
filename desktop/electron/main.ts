@@ -6,6 +6,10 @@ import {
   screen,
 } from 'electron';
 import path from 'node:path';
+import {
+  createDemoBackdropWindow,
+  runDemoChoreography,
+} from './demo-choreography';
 import { OsDriver, createOsDriver } from './drivers';
 import { DesktopMcpTunnel, TaskStateNotification } from './mcp-tunnel';
 import { getDisplayGeometry } from './screen-capture';
@@ -14,9 +18,11 @@ const BACKEND_HTTP_URL =
   process.env.TOTM_BACKEND_URL || 'http://127.0.0.1:4000';
 const BACKEND_WS_URL = BACKEND_HTTP_URL.replace(/^http/i, 'ws') + '/mcp/ws';
 const DEV_UI_URL = 'http://127.0.0.1:5173';
+const IS_RECORD_DEMO = process.env.TOTM_RECORD_DEMO === 'true';
 
 let mainWindow: BrowserWindow | null = null;
 let hudWindow: BrowserWindow | null = null;
+let backdropWindow: BrowserWindow | null = null;
 let driver: OsDriver | null = null;
 let tunnel: DesktopMcpTunnel | null = null;
 let tunnelConnected = false;
@@ -61,9 +67,6 @@ function createHudWindow(): BrowserWindow {
     },
   });
 
-  // Hide from screen capture on both Windows (WDA_EXCLUDEFROMCAPTURE) & macOS.
-  win.setContentProtection(true);
-
   const html = `<!doctype html>
 <html>
 <head>
@@ -100,8 +103,8 @@ function createHudWindow(): BrowserWindow {
 
 function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
-    width: 980,
-    height: 740,
+    width: 1080,
+    height: 780,
     minWidth: 780,
     minHeight: 600,
     title: 'TOTM.AI — Desktop MCP Agent',
@@ -114,8 +117,7 @@ function createMainWindow(): BrowserWindow {
     },
   });
 
-  // Protect controller UI from appearing in VLM screenshots.
-  win.setContentProtection(true);
+  win.center();
 
   if (app.isPackaged || process.env.TOTM_USE_DIST === 'true') {
     void win.loadFile(path.join(__dirname, '../dist-web/index.html'));
@@ -124,7 +126,17 @@ function createMainWindow(): BrowserWindow {
   }
 
   win.once('ready-to-show', () => {
+    if (backdropWindow && !backdropWindow.isDestroyed()) {
+      backdropWindow.showInactive();
+    }
     win.show();
+    win.focus();
+    win.moveTop();
+  });
+
+  win.on('closed', () => {
+    backdropWindow?.destroy();
+    hudWindow?.destroy();
   });
 
   return win;
@@ -151,7 +163,12 @@ function handleTaskStateChange(notif: TaskStateNotification): void {
         hudWindow.hide();
       }
       if (mainWindow && !mainWindow.isDestroyed()) {
+        if (process.platform === 'darwin') {
+          app.focus({ steal: true });
+        }
         mainWindow.show();
+        mainWindow.focus();
+        mainWindow.moveTop();
       }
     }
   }
@@ -161,6 +178,9 @@ app.whenReady().then(async () => {
   driver = createOsDriver();
   await driver.init();
 
+  if (IS_RECORD_DEMO) {
+    backdropWindow = createDemoBackdropWindow();
+  }
   mainWindow = createMainWindow();
   hudWindow = createHudWindow();
 
@@ -203,6 +223,10 @@ app.whenReady().then(async () => {
     },
   );
   tunnel.start();
+
+  if (IS_RECORD_DEMO) {
+    void runDemoChoreography(mainWindow, () => isTaskRunning);
+  }
 });
 
 app.on('will-quit', () => {

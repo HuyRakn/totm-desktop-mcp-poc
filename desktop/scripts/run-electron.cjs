@@ -9,6 +9,14 @@ const child = spawn(electronPath, ['.'], {
   env,
 });
 
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    if (!child.killed) {
+      child.kill(sig);
+    }
+  });
+}
+
 child.on('exit', (code) => {
   process.exit(code ?? 0);
 });

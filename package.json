@@ -12,7 +12,8 @@
     "dev:backend": "npm --workspace=backend run dev",
     "dev:desktop": "npm --workspace=desktop run dev",
     "build": "npm --workspace=backend run build && npm --workspace=desktop run build",
-    "typecheck": "npm --workspace=backend run typecheck && npm --workspace=desktop run typecheck"
+    "typecheck": "npm --workspace=backend run typecheck && npm --workspace=desktop run typecheck",
+    "demo:record": "node scripts/record-demo.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -46,7 +46,7 @@ function buildPresetPrompt(
   switch (id) {
     case 'calculator':
       return {
-        goal: 'Open the Calculator app, clear any existing value, add 1250 and 375, multiply that result by 4, verify the final number shown on the Calculator display, and return ONLY the final numeric value (digits only, no commas, no units, no explanation).',
+        goal: 'Open the Calculator app, clear any existing value, add 1250 and 375, multiply that result by 4, verify the final number shown on the Calculator display, and return ONLY the final numeric value (plain integer digits only, no commas or dots, no units, no explanation).',
         instructions:
           'Perform the steps sequentially on the Calculator app. After clearing, verify the display shows 0 before entering numbers. Verify the final result on the screenshot before calling finish_task.',
       };

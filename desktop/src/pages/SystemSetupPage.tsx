@@ -247,12 +247,19 @@ export function SystemSetupPage({
                       <td className="mono">{JSON.stringify(entry.arguments)}</td>
                       <td>{entry.resultSummary}</td>
                       <td className="mono">{entry.modelUsed}</td>
-                      <td className="mono">
+                      <td
+                        className="mono nowrap"
+                        title={
+                          entry.tokenUsage
+                            ? `Prompt: ${entry.tokenUsage.promptTokens} + Completion: ${entry.tokenUsage.completionTokens} = ${entry.tokenUsage.totalTokens}`
+                            : undefined
+                        }
+                      >
                         {entry.tokenUsage && entry.tokenUsage.totalTokens > 0
-                          ? `${entry.tokenUsage.promptTokens}+${entry.tokenUsage.completionTokens}=${entry.tokenUsage.totalTokens}`
+                          ? formatTokens(entry.tokenUsage.totalTokens)
                           : '—'}
                       </td>
-                      <td className="mono">{entry.durationMs}ms</td>
+                      <td className="mono nowrap">{entry.durationMs}ms</td>
                     </tr>
                   ))}
                 </tbody>

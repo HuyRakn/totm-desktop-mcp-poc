@@ -22,5 +22,7 @@ desktop/native/bin/
 *.png
 *.jpg
 *.jpeg
+*.mp4
+*.mov
 .DS_Store
 Thumbs.db
